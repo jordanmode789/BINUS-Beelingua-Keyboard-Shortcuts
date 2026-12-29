@@ -150,6 +150,10 @@
                 return;
             }
 
+            if (clickButton('Next')) {
+                return;
+            }
+
             if (!clickButton('Submit')) {
                 clickButton('Check');
             }
