@@ -6,8 +6,8 @@ Built for [Violentmonkey](https://violentmonkey.github.io/), a browser userscrip
 
 ## Features
 
-- Use the number keys 1 to 5 to select answers
-- Automatically press **Check** after selecting an answer
+- Use the number keys 1 to 5 to select the same answer in every visible, eligible multiple-choice question
+- Automatically press **Check** once after making the selections
 - Use **Enter** to submit, check, or confirm **Yes** in the submission dialog
 - Use **Space** to move to the next question
 - Toggle the correct-feedback preservation feature with the floating button
@@ -16,11 +16,11 @@ Built for [Violentmonkey](https://violentmonkey.github.io/), a browser userscrip
 
 | Key | Action |
 | --- | --- |
-| 1 | Select the first answer |
-| 2 | Select the second answer |
-| 3 | Select the third answer |
-| 4 | Select the fourth answer |
-| 5 | Select the fifth answer |
+| 1 | Select A in every visible, eligible multiple-choice question |
+| 2 | Select B in every visible, eligible multiple-choice question |
+| 3 | Select C in every visible, eligible multiple-choice question |
+| 4 | Select D in every visible, eligible multiple-choice question |
+| 5 | Select E in every visible, eligible multiple-choice question |
 | Enter | Submit, check, or confirm **Yes** |
 | Space | Go to the next question |
 
@@ -30,7 +30,7 @@ The number shortcuts support the question layouts recognised by the script:
 - Five draggable word or phrase buttons
 - Standard A-E multiple-choice buttons
 
-The script waits 100 milliseconds after selecting an answer before attempting to click **Check**.
+The script scopes answer selection to each `.bl-m-xl-v` question container, skips disabled or hidden answer buttons, then waits 100 milliseconds after the batch before attempting to click **Check** once. Questions without a recognised five-option layout are skipped.
 
 ## Installation
 
