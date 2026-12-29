@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         BINUS Beelingua Keyboard Shortcuts
 // @namespace    jingus.beelingua
-// @version      3.2
-// @description  Keyboard shortcuts for BINUS Beelingua
+// @version      3.3
+// @description  Keyboard shortcuts for BINUS Beelingua, including bulk multiple-choice selection
 // @match        https://lms.binus.ac.id/beelingua/student/*
 // @grant        none
 // ==/UserScript==
@@ -172,49 +172,93 @@
             return;
         }
 
-        // INLINE A-E BUTTONS = 1-5 (LEFT TO RIGHT)
-        const inlineButtons = [
-            ...document.querySelectorAll('p button[type="button"]')
-        ].filter(button => {
-            return /^[A-E]$/.test(
-                [...button.querySelectorAll('span')]
-                    .map(span => span.textContent.trim())
-                    .find(text => /^[A-E]$/.test(text)) || ''
-            );
-        }).sort((a, b) => {
-            return a.getBoundingClientRect().left -
-                   b.getBoundingClientRect().left;
-        });
-
-        if (inlineButtons.length >= 5) {
-            event.preventDefault();
-            inlineButtons[number - 1].click();
-            setTimeout(() => clickButton('Check'), 100);
-            return;
-        }
-
-        // DRAGGABLE WORD BUTTONS
-        const draggableButtons = [
-            ...document.querySelectorAll('button[draggable="true"]')
+        // 1-5 = SELECT THE SAME ANSWER IN EVERY VISIBLE MULTIPLE-CHOICE QUESTION
+        // Beelingua places each question and its A-E buttons inside .bl-m-xl-v.
+        const questionContainers = [
+            ...document.querySelectorAll('.bl-m-xl-v')
         ];
 
-        if (draggableButtons.length === 5) {
-            event.preventDefault();
-            draggableButtons[number - 1].click();
-            setTimeout(() => clickButton('Check'), 100);
-            return;
+        const targets = [];
+
+        for (const question of questionContainers) {
+            // Standard A-E multiple-choice buttons
+            const answerButtons = [
+                ...question.querySelectorAll('button.MuiButtonBase-root')
+            ].filter(button => /^[A-E]$/.test(
+                button.querySelector('p')?.textContent.trim() || ''
+            ));
+
+            if (answerButtons.length === 5) {
+                const target = answerButtons.find(button =>
+                    button.querySelector('p')?.textContent.trim() ===
+                    String.fromCharCode(64 + number)
+                );
+
+                if (target && !target.disabled &&
+                    target.getClientRects().length > 0) {
+                    targets.push(target);
+                }
+
+                continue;
+            }
+
+            // Inline A-E buttons, ordered from left to right
+            const inlineButtons = [
+                ...question.querySelectorAll('p button[type="button"]')
+            ].filter(button => {
+                return [...button.querySelectorAll('span')]
+                    .some(span => /^[A-E]$/.test(span.textContent.trim()));
+            }).sort((a, b) =>
+                a.getBoundingClientRect().left -
+                b.getBoundingClientRect().left
+            );
+
+            if (inlineButtons.length === 5) {
+                const target = inlineButtons[number - 1];
+
+                if (target && !target.disabled &&
+                    target.getClientRects().length > 0) {
+                    targets.push(target);
+                }
+
+                continue;
+            }
+
+            // Five draggable word or phrase buttons
+            const draggableButtons = [
+                ...question.querySelectorAll('button[draggable="true"]')
+            ];
+
+            if (draggableButtons.length === 5) {
+                const target = draggableButtons[number - 1];
+
+                if (target && !target.disabled &&
+                    target.getClientRects().length > 0) {
+                    targets.push(target);
+                }
+            }
         }
 
-        // STANDARD A-E MULTIPLE-CHOICE BUTTONS
-        const answerButtons = [
-            ...document.querySelectorAll('button.MuiButtonBase-root')
-        ].filter(button => /^[A-E]$/.test(
-            button.querySelector('p')?.textContent.trim() || ''
-        ));
+        // Fallback for layouts that do not use the usual question container
+        if (questionContainers.length === 0) {
+            const answerButtons = [
+                ...document.querySelectorAll('button.MuiButtonBase-root')
+            ].filter(button => /^[A-E]$/.test(
+                button.querySelector('p')?.textContent.trim() || ''
+            ));
 
-        if (answerButtons[number - 1]) {
+            if (answerButtons.length === 5) {
+                targets.push(answerButtons[number - 1]);
+            }
+        }
+
+        if (targets.length > 0) {
             event.preventDefault();
-            answerButtons[number - 1].click();
+
+            // Select the requested option in each eligible question
+            targets.forEach(button => button.click());
+
+            // Check once after all selections have been made
             setTimeout(() => clickButton('Check'), 100);
         }
 
