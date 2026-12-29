@@ -28,9 +28,9 @@ The number shortcuts support the question layouts recognised by the script:
 
 - Inline A-E answer buttons, selected from left to right
 - Five draggable word or phrase buttons
-- Standard A-E multiple-choice buttons
+- Standard multiple-choice buttons with two to five options (A-E)
 
-The script scopes answer selection to each `.bl-m-xl-v` question container, skips disabled or hidden answer buttons, then waits 100 milliseconds after the batch before attempting to click **Check** once. Questions without a recognised five-option layout are skipped.
+The script scopes answer selection to each `.bl-m-xl-v` question container, skips disabled or hidden answer buttons, then waits 100 milliseconds after the batch before attempting to click **Check** once. Questions without a recognised two-to-five-option layout are skipped.
 
 ## Installation
 
