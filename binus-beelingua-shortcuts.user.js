@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BINUS Beelingua Keyboard Shortcuts
 // @namespace    jingus.beelingua
-// @version      3.3
+// @version      3.4
 // @description  Keyboard shortcuts for BINUS Beelingua, including bulk multiple-choice selection
 // @match        https://lms.binus.ac.id/beelingua/student/*
 // @grant        none
@@ -188,13 +188,14 @@
                 button.querySelector('p')?.textContent.trim() || ''
             ));
 
-            if (answerButtons.length === 5) {
+            if (answerButtons.length >= 2 && answerButtons.length <= 5) {
                 const target = answerButtons.find(button =>
                     button.querySelector('p')?.textContent.trim() ===
                     String.fromCharCode(64 + number)
                 );
 
                 if (target && !target.disabled &&
+                    !target.classList.contains('Mui-disabled') &&
                     target.getClientRects().length > 0) {
                     targets.push(target);
                 }
